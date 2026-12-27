@@ -1,16 +1,15 @@
 # kmp-local-first-store
 
-> Keeps data usable offline: writes go to a local store and a durable queue, then sync with retries and explicit conflict handling Kotlin library `io.github.trysac:kmp-local-first-store`, package
-> `io.github.trysac.kmp_local_first_store`, MIT licensed, Kotlin 2 on Java >= 21, standard library only.
+> Keeps data usable offline: writes go to a local store and a durable queue, then sync with retries and explicit conflict handling. Kotlin library `io.github.trysac:kmp-local-first-store`, package `io.github.trysac.kmp_local_first_store`, MIT licensed, Kotlin 2 on Java >= 21, standard library and coroutines only.
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
-- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
+- [README](README.md): problem, install, usage example, public API
+- [Architecture](docs/ARCHITECTURE.md): storage layout, sync, FileStorage log, limits
+- [Testing](docs/TESTING.md): how to run and what the tests cover
+- [Security](docs/SECURITY.md): threat model
 
 ## Optional
 
 - [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Project](docs/PROJECT.md): objective, scope

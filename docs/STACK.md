@@ -14,12 +14,14 @@
 | gitleaks | Secret scanning locally and in CI. |
 | GitHub Actions + Dependabot | Thin CI wrapper over the local gates; weekly dependency updates. |
 
+Runtime dependency: kotlinx-coroutines-core (>=1.10,<2). Development dependency: kotlinx-coroutines-test (>=1.10,<2).
+
 ## Discarded
 
 | Tool | Why not |
 |---|---|
 | Maven | Gradle is the build the Kotlin tooling (compiler plugin, Kover, detekt) is made for. |
-| Kotest | jqwik and JUnit 5 cover properties and examples with the conformance tag shared with Java. |
+| Kotest | jqwik and JUnit 5 cover properties and examples. |
 | Dokka | KDoc presence is enforced by detekt; a rendered site is not needed for a small library. |
 | Explicit API mode | Visibility and return types everywhere add friction; KDoc on public declarations is required instead. |
 | Shell scripts for gates | Not portable to Windows; the gates are a Java program in `scripts/Check.java`. |

@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added `LocalFirstStore` with a durable per-id operation queue, idempotent retries with backoff, conflict resolvers, `observe` flows and `MemoryStorage`/`FileStorage`.
 - Initial project structure from the factory utility template.
