@@ -44,6 +44,21 @@ fun main() = runBlocking {
 
 A full sync engine with a server component handles more cases, but this library only provides the client side: a local store, a durable queue and a conflict hook, and leaves the server to the application.
 
+## What was tested
+
+The logic ran on the JVM only (JDK 21). Nothing ran on a device, an emulator or iOS. Tests use no external service: the loopback test starts a local HTTP server on 127.0.0.1 and no test calls a remote host. A log cut at every byte is reopened and compared with the last committed transaction; random operation sequences with failures converge on two stores and a server after `sync()`.
+
+## How to verify
+
+```
+git clone https://github.com/Trysac/u521-kmp-local-first-store.git
+cd u521-kmp-local-first-store
+java scripts/Gradle.java test
+java scripts/Check.java
+```
+
+`scripts/Check.java` runs the full local gate (format, lint, tests, coverage, docs, secrets, audit).
+
 ## Security
 
 See [docs/SECURITY.md](docs/SECURITY.md) for the threat model.
