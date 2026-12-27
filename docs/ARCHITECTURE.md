@@ -1,30 +1,27 @@
 # Architecture
 
-## Purpose
+`LocalFirstStore` sits on a `Storage` (key/value with atomic transactions) and a `Remote`.
 
-`io.github.trysac:kmp-local-first-store` is a small, dependency-free Kotlin library: Keeps data usable offline: writes go to a local store and a durable queue, then sync with retries and explicit conflict handling
+## Layout in storage
 
-## Shape
+| Key | Content |
+|---|---|
+| `r/<id>` | local value of the record |
+| `q/<id>` | the single pending operation of the id |
+| `f/<id>` | the last rejected operation of the id |
+| `b/<id>` | last server value and version known (the base for conflicts) |
+| `m/seq` | operation sequence counter |
 
-```text
-caller code --> package io.github.trysac.kmp_local_first_store (src/main/kotlin)
-                    |
-                    +-- objects and top-level functions that are pure; no I/O, no global mutable state
-                    +-- internal or private helpers (optional)
-```
+`put` and `delete` change `r/` and `q/` in one `Storage.transaction`. A queue holds one operation per id, so merging replaces it. A `put` of a record never sent (base version 0, no attempt) followed by a `delete` removes the operation.
 
-- **Public API**: every public declaration of the package. `internal` and `private` declarations
-  may change without a major version.
-- **Errors**: invalid input throws an `IllegalArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`. The library never prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an `InputStream`, a `Reader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
+## Sync
 
-## Quality contract
+`sync()` runs under a mutex. It sends the operations ordered by sequence, skips those under backoff (`notBefore`), and commits each result in its own transaction that re-reads the queue, so a change made while a send was in flight is kept. `Ok` clears the operation and records the new version as base. `Retryable` counts an attempt and sets `notBefore`. `Rejected` moves the operation to `f/`. `Conflict` calls the `ConflictResolver` with base, local and server values and re-queues the resolved value on the server version, for at most three rounds per id per sync. After sending, `Remote.pull()` records newer than the local base are applied to ids without a pending operation.
 
-`scripts/Check.java` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+## FileStorage log
 
-## Decisions
+Each transaction is a frame: int length, payload, int CRC32. Opening replays the frames up to the first incomplete or invalid one and truncates the rest. Writes are positional and flushed before the transaction becomes visible in memory.
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+## Limits
+
+Ids up to 512 characters, values up to 1,000,000 characters, log transactions up to 16 MiB, pulled records up to 100,000 per sync. Errors are `StoreException` with a stable `code`.
