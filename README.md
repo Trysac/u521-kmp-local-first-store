@@ -4,13 +4,45 @@ Keeps data usable offline on Kotlin/JVM. Reads and writes are served from a loca
 
 ## Installation
 
-The package is not published. Install from the repository:
+The package is not published. Use it as an included Gradle build from a clone of the repository.
+Tested with JDK 21, Kotlin 2.4.21 and Gradle 9.8.2 (the repository's wrapper):
 
 ```
 git clone https://github.com/Trysac/u521-kmp-local-first-store.git
-cd u521-kmp-local-first-store
-java scripts/Gradle.java build
 ```
+
+In your consumer project, `settings.gradle.kts` (the clone sits next to the consumer folder):
+
+```kotlin
+rootProject.name = "consumer"
+
+includeBuild("../u521-kmp-local-first-store")
+```
+
+In `build.gradle.kts`:
+
+```kotlin
+plugins {
+    kotlin("jvm") version "2.4.21"
+    application
+}
+
+repositories {
+    mavenCentral()
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    implementation("io.github.trysac:kmp-local-first-store:0.1.0")
+}
+```
+
+The consumer needs a Gradle wrapper: copy `gradlew`, `gradlew.bat` and `gradle/` from the repository into it. The Usage example below runs as `src/main/kotlin/Consumer.kt` with these files.
+
+To build the library itself: `java scripts/Gradle.java build`.
 
 ## Usage
 
